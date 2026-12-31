@@ -706,15 +706,15 @@
                 <div class="border-t border-line pt-4 space-y-1.5 text-sm">
                     <div class="flex justify-between text-brownSoft">
                         <span>Subtotal</span>
-                        <span id="cart-subtotal">$0.00</span>
+                        <span id="cart-subtotal">$0</span>
                     </div>
                     <div class="flex justify-between text-brownSoft">
                         <span>Estimated Shipping</span>
-                        <span id="cart-shipping">$0.00</span>
+                        <span id="cart-shipping">$0</span>
                     </div>
                     <div class="flex justify-between font-semibold text-brown text-base pt-1">
                         <span>Estimated Total</span>
-                        <span id="cart-total">$0.00</span>
+                        <span id="cart-total">$0</span>
                     </div>
                 </div>
                 <div class="mt-5 flex flex-wrap gap-3">
@@ -1942,8 +1942,8 @@
                     const detailEl = document.createElement('p');
                     detailEl.className = 'text-xs text-brownSoft';
                     detailEl.textContent = item.detail
-                        ? `${item.detail} — $${item.unitPrice.toFixed(2)} each`
-                        : `$${item.unitPrice.toFixed(2)} each`;
+                        ? `${item.detail} — $${Math.round(item.unitPrice)} each`
+                        : `$${Math.round(item.unitPrice)} each`;
 
                     info.appendChild(titleEl);
                     info.appendChild(detailEl);
@@ -1983,7 +1983,7 @@
 
                     const lineTotal = document.createElement('span');
                     lineTotal.className = 'text-xs font-semibold text-terracotta ml-2 min-w-[54px] text-right';
-                    lineTotal.textContent = `$${(item.unitPrice * item.quantity).toFixed(2)}`;
+                    lineTotal.textContent = `$${Math.round(item.unitPrice * item.quantity)}`;
 
                     controls.appendChild(decBtn);
                     controls.appendChild(qtySpan);
@@ -1996,11 +1996,11 @@
                 });
             }
 
-            if (cartSubtotalEl) cartSubtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+            if (cartSubtotalEl) cartSubtotalEl.textContent = `$${Math.round(subtotal)}`;
             if (cartShippingEl) {
-                cartShippingEl.textContent = shipping === 0 && subtotal >= 60 ? 'FREE ($60+)' : `$${shipping.toFixed(2)}`;
+                cartShippingEl.textContent = shipping === 0 && subtotal >= 60 ? 'FREE ($60+)' : `$${Math.round(shipping)}`;
             }
-            if (cartTotalEl) cartTotalEl.textContent = `$${total.toFixed(2)}`;
+            if (cartTotalEl) cartTotalEl.textContent = `$${Math.round(total)}`;
             if (cartToEmailBtn) cartToEmailBtn.disabled = cartItems.length === 0;
         }
 
@@ -2042,9 +2042,9 @@
                 const shipping = calculateShipping(subtotal, totalQty);
                 const total = subtotal + shipping;
                 const lines = cartItems.map((item) =>
-                    `- ${item.quantity}x ${item.title}${item.detail ? ` (${item.detail})` : ''} — $${(item.unitPrice * item.quantity).toFixed(2)}`
+                    `- ${item.quantity}x ${item.title}${item.detail ? ` (${item.detail})` : ''} — $${Math.round(item.unitPrice * item.quantity)}`
                 );
-                messageInput.value = `Hi! I'd like to request this cart order:\n${lines.join('\n')}\nSubtotal: $${subtotal.toFixed(2)} | Est. Shipping: $${shipping.toFixed(2)} | Est. Total: $${total.toFixed(2)}`;
+                messageInput.value = `Hi! I'd like to request this cart order:\n${lines.join('\n')}\nSubtotal: $${Math.round(subtotal)} | Est. Shipping: $${Math.round(shipping)} | Est. Total: $${Math.round(total)}`;
                 syncDirectMailto();
                 messageInput.focus();
             });
