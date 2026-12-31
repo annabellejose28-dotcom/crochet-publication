@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Hook &amp; Hearth | Handmade Crochet</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -34,6 +34,11 @@
             }
         }
     </script>
+    <style>
+        button, a, [role="button"] {
+            touch-action: manipulation;
+        }
+    </style>
 </head>
 <body class="bg-cream text-brown font-sans antialiased overflow-x-hidden">
 
@@ -584,13 +589,16 @@
             <div class="max-w-3xl mx-auto">
                 <article class="rounded-3xl bg-card border border-line overflow-hidden grid grid-cols-1 md:grid-cols-12">
                     <div class="md:col-span-6 bg-[#EFE6DC] border-b md:border-b-0 md:border-r border-line flex items-center justify-center p-4">
-                        <img
+                        <div
                             id="sage-mini-tote-photo"
-                            src="tiny-tot-tote-bag.png"
-                            alt="Cream crochet mini tote bag with a thin sage green stripe resting on neutral books"
-                            onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;600&quot; height=&quot;600&quot; viewBox=&quot;0 0 600 600&quot;><rect width=&quot;600&quot; height=&quot;600&quot; fill=&quot;#EFE6DC&quot;/><text x=&quot;300&quot; y=&quot;285&quot; text-anchor=&quot;middle&quot; fill=&quot;#4A3728&quot; font-family=&quot;Georgia, serif&quot; font-size=&quot;28&quot;>Tiny Tot Tote Bag</text><text x=&quot;300&quot; y=&quot;325&quot; text-anchor=&quot;middle&quot; fill=&quot;#7A6555&quot; font-family=&quot;sans-serif&quot; font-size=&quot;16&quot;>Upload tiny-tot-tote-bag.png next to index.html</text></svg>');"
-                            class="w-full aspect-square object-cover rounded-2xl border border-line"
+                            class="w-full aspect-square rounded-2xl border border-line bg-[#E6DDD2] overflow-hidden flex items-center justify-center"
                         >
+                            <img
+                                src="tiny-tot-tote-bag.png"
+                                alt="Cream crochet mini tote bag with a thin sage green stripe resting on neutral books"
+                                class="w-full h-full object-cover"
+                            >
+                        </div>
                     </div>
 
                     <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between text-left">
@@ -874,8 +882,68 @@
         const messageInput = document.getElementById('message');
         const confirmation = document.getElementById('confirmation');
         const emailReadySummary = document.getElementById('email-ready-summary');
+        const orderRefCode = document.getElementById('order-ref-code');
         const mailtoLaunchBtn = document.getElementById('mailto-launch-btn');
         const mailtoDirectLink = document.getElementById('mailto-direct-link');
+
+        // Product Detail View DOM references & state
+        const productBackBtn = document.getElementById('product-back-btn');
+        const modalEmoji = document.getElementById('modal-product-emoji');
+        const modalTitle = document.getElementById('modal-product-title');
+        const modalPrice = document.getElementById('modal-product-price');
+        const modalBrandTabs = document.getElementById('modal-brand-tabs');
+        const modalColorGrid = document.getElementById('modal-color-grid');
+        const modalSelectedSummary = document.getElementById('modal-selected-summary');
+        const modalInquireBtn = document.getElementById('modal-inquire-btn');
+        const productLivePreview = document.getElementById('product-live-preview');
+        const previewColorLabel = document.getElementById('preview-color-label');
+        const recBrandName = document.getElementById('rec-brand-name');
+        const recBrandReason = document.getElementById('rec-brand-reason');
+
+        let activeProduct = null;
+        let activeBrandKey = null;
+        let activeColor = null;
+
+        function getProductSVG(productName, hex) {
+            const c = hex || '#E8E2D8';
+            const stroke = '#4A3728';
+            if (productName === 'Beanies') {
+                return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                    <circle cx="60" cy="22" r="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                    <path d="M26 72 C26 36, 94 36, 94 72 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="20" y="70" width="80" height="24" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                </svg>`;
+            }
+            if (productName === 'Scarves') {
+                return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                    <rect x="28" y="24" width="64" height="28" rx="12" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                    <rect x="52" y="46" width="26" height="54" rx="6" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                </svg>`;
+            }
+            if (productName === 'Coasters') {
+                return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                    <circle cx="60" cy="60" r="38" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                    <circle cx="60" cy="60" r="24" fill="none" stroke="${stroke}" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5 4"/>
+                    <circle cx="60" cy="60" r="10" fill="#FAF6F0" stroke="${stroke}" stroke-width="2"/>
+                </svg>`;
+            }
+            if (productName === 'Bucket Hats') {
+                return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                    <path d="M36 62 L40 34 C40 28, 80 28, 80 34 L84 62 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M16 80 L36 60 L84 60 L104 80 C82 92, 38 92, 16 80 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                </svg>`;
+            }
+            if (productName === 'Tote Bags' || productName === 'Granny Tote') {
+                return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                    <path d="M40 46 C40 16, 80 16, 80 46" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="24" y="44" width="72" height="60" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
+                <rect x="20" y="24" width="80" height="72" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
+                <rect x="30" y="34" width="60" height="52" rx="6" fill="none" stroke="${stroke}" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="6 4"/>
+            </svg>`;
+        }
 
         function buildMailtoUrl(senderName, senderEmail, bodyText) {
             const subject = encodeURIComponent(
@@ -1142,7 +1210,11 @@
                 btn.classList.toggle('hover:bg-card', !isActive);
             });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            try {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            } catch (err) {
+                window.scrollTo(0, 0);
+            }
         }
 
         tabButtons.forEach((btn) => {
@@ -1155,105 +1227,6 @@
                 switchTab(trigger.dataset.tabTrigger);
             });
         });
-
-        // --- Single-Color Product Detail View ---
-        const productBackBtn = document.getElementById('product-back-btn');
-        const modalEmoji = document.getElementById('modal-product-emoji');
-        const modalTitle = document.getElementById('modal-product-title');
-        const modalPrice = document.getElementById('modal-product-price');
-        const modalBrandTabs = document.getElementById('modal-brand-tabs');
-        const modalColorGrid = document.getElementById('modal-color-grid');
-        const modalSelectedSummary = document.getElementById('modal-selected-summary');
-        const modalInquireBtn = document.getElementById('modal-inquire-btn');
-        const recBrandName = document.getElementById('rec-brand-name');
-        const recBrandReason = document.getElementById('rec-brand-reason');
-        const productLivePreview = document.getElementById('product-live-preview');
-        const previewColorLabel = document.getElementById('preview-color-label');
-
-        let activeProduct = null;
-        let activeBrandKey = null;
-        let activeColor = null;
-
-        function getProductSVG(productName, hex) {
-            const c = hex || '#E8E2D8';
-            const stroke = '#4A3728';
-
-            switch (productName) {
-                case 'Beanies':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <circle cx="60" cy="22" r="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <path d="M26 72 C26 36, 94 36, 94 72 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-                        <line x1="42" y1="44" x2="40" y2="72" stroke="${stroke}" stroke-opacity="0.22" stroke-width="2"/>
-                        <line x1="60" y1="38" x2="60" y2="72" stroke="${stroke}" stroke-opacity="0.22" stroke-width="2"/>
-                        <line x1="78" y1="44" x2="80" y2="72" stroke="${stroke}" stroke-opacity="0.22" stroke-width="2"/>
-                        <rect x="20" y="70" width="80" height="24" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <line x1="32" y1="70" x2="32" y2="94" stroke="${stroke}" stroke-opacity="0.25" stroke-width="2"/>
-                        <line x1="46" y1="70" x2="46" y2="94" stroke="${stroke}" stroke-opacity="0.25" stroke-width="2"/>
-                        <line x1="60" y1="70" x2="60" y2="94" stroke="${stroke}" stroke-opacity="0.25" stroke-width="2"/>
-                        <line x1="74" y1="70" x2="74" y2="94" stroke="${stroke}" stroke-opacity="0.25" stroke-width="2"/>
-                        <line x1="88" y1="70" x2="88" y2="94" stroke="${stroke}" stroke-opacity="0.25" stroke-width="2"/>
-                    </svg>`;
-                case 'Scarves':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <rect x="44" y="42" width="22" height="60" rx="6" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <rect x="58" y="48" width="22" height="54" rx="6" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <path d="M22 36 C22 20, 98 20, 98 36 C98 50, 22 50, 22 36 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <line x1="49" y1="102" x2="49" y2="112" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="55" y1="102" x2="55" y2="112" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="61" y1="102" x2="61" y2="112" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="65" y1="102" x2="65" y2="112" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="73" y1="102" x2="73" y2="112" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
-                    </svg>`;
-                case 'Coasters':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <circle cx="60" cy="60" r="42" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <circle cx="60" cy="60" r="32" fill="none" stroke="${stroke}" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="4 4"/>
-                        <circle cx="60" cy="60" r="20" fill="none" stroke="${stroke}" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="3 3"/>
-                        <circle cx="60" cy="60" r="8" fill="none" stroke="${stroke}" stroke-opacity="0.35" stroke-width="2"/>
-                    </svg>`;
-                case 'Tote Bags':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <path d="M40 46 C40 16, 80 16, 80 46" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>
-                        <path d="M40 46 C40 16, 80 16, 80 46" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
-                        <rect x="24" y="44" width="72" height="60" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <line x1="24" y1="58" x2="96" y2="58" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2"/>
-                        <line x1="24" y1="74" x2="96" y2="74" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2"/>
-                        <line x1="24" y1="90" x2="96" y2="90" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2"/>
-                    </svg>`;
-                case 'Bucket Hats':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <path d="M36 62 L40 34 C40 28, 80 28, 80 34 L84 62 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-                        <rect x="36" y="54" width="48" height="8" rx="2" fill="${c}" stroke="${stroke}" stroke-width="2"/>
-                        <path d="M16 80 L36 60 L84 60 L104 80 C82 92, 38 92, 16 80 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-                    </svg>`;
-                case 'Granny Tote':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <path d="M40 44 C40 16, 80 16, 80 44" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>
-                        <path d="M40 44 C40 16, 80 16, 80 44" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
-                        <rect x="24" y="42" width="72" height="62" rx="8" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <rect x="30" y="48" width="26" height="24" rx="4" fill="#FAF6F0" fill-opacity="0.45" stroke="${stroke}" stroke-opacity="0.4" stroke-width="1.5"/>
-                        <circle cx="43" cy="60" r="6" fill="${c}" stroke="${stroke}" stroke-opacity="0.45" stroke-width="1.5"/>
-                        <rect x="64" y="48" width="26" height="24" rx="4" fill="#FAF6F0" fill-opacity="0.45" stroke="${stroke}" stroke-opacity="0.4" stroke-width="1.5"/>
-                        <circle cx="77" cy="60" r="6" fill="${c}" stroke="${stroke}" stroke-opacity="0.45" stroke-width="1.5"/>
-                        <rect x="30" y="76" width="26" height="22" rx="4" fill="#FAF6F0" fill-opacity="0.45" stroke="${stroke}" stroke-opacity="0.4" stroke-width="1.5"/>
-                        <circle cx="43" cy="87" r="5" fill="${c}" stroke="${stroke}" stroke-opacity="0.45" stroke-width="1.5"/>
-                        <rect x="64" y="76" width="26" height="22" rx="4" fill="#FAF6F0" fill-opacity="0.45" stroke="${stroke}" stroke-opacity="0.4" stroke-width="1.5"/>
-                        <circle cx="77" cy="87" r="5" fill="${c}" stroke="${stroke}" stroke-opacity="0.45" stroke-width="1.5"/>
-                    </svg>`;
-                case 'Baby Blankies':
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <rect x="18" y="34" width="84" height="58" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <rect x="24" y="28" width="72" height="50" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                        <line x1="34" y1="42" x2="86" y2="42" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="4 4"/>
-                        <line x1="34" y1="54" x2="86" y2="54" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="4 4"/>
-                        <line x1="34" y1="66" x2="86" y2="66" stroke="${stroke}" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="4 4"/>
-                    </svg>`;
-                default:
-                    return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
-                        <circle cx="60" cy="60" r="38" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
-                    </svg>`;
-            }
-        }
 
         function renderBrandTabs() {
             if (!modalBrandTabs) return;
@@ -1379,12 +1352,11 @@
         if (modalInquireBtn) {
             modalInquireBtn.addEventListener('click', () => {
                 if (!activeProduct || !activeBrandKey || !activeColor) return;
-                const brand = YARN_BRANDS[activeBrandKey];
                 const prod = PRODUCTS[activeProduct];
-                const cozyLabel = `${prod.cozyName} (${activeProduct})`;
+                const brand = YARN_BRANDS[activeBrandKey];
                 addToCart({
-                    id: `${activeProduct}-${activeBrandKey}-${activeColor.name}`,
-                    title: cozyLabel,
+                    id: `prod-${activeProduct}-${activeBrandKey}-${activeColor.name}`,
+                    title: `${prod.cozyName} (${activeProduct})`,
                     detail: `${brand.name} · ${activeColor.name}`,
                     unitPrice: prod.unitPrice,
                     quantity: 1
@@ -1392,7 +1364,28 @@
                 switchTab('how-it-works');
                 if (confirmation) confirmation.classList.add('hidden');
                 if (messageInput) {
-                    messageInput.value = `Hi! I'd like to order the ${cozyLabel} in ${activeColor.name} (${brand.name}) via email.`;
+                    messageInput.value = `Hi! I'd like to order a ${prod.cozyName} (${activeProduct}) in ${activeColor.name} (${brand.name}) via email.`;
+                    syncDirectMailto();
+                    messageInput.focus();
+                }
+            });
+        }
+
+        // --- Special Item: Tiny Tot Tote Bag ---
+        const addSageMiniToteBtn = document.getElementById('add-sage-mini-tote-btn');
+        if (addSageMiniToteBtn) {
+            addSageMiniToteBtn.addEventListener('click', () => {
+                addToCart({
+                    id: 'special-tiny-tot-tote-bag',
+                    title: 'Tiny Tot Tote Bag (Special Item)',
+                    detail: 'Cream with thin sage green stripe',
+                    unitPrice: 24,
+                    quantity: 1
+                });
+                switchTab('how-it-works');
+                if (confirmation) confirmation.classList.add('hidden');
+                if (messageInput) {
+                    messageInput.value = "Hi! I'd like to order the Tiny Tot Tote Bag (Cream with thin sage green stripe, $24) from Special Items via email.";
                     syncDirectMailto();
                     messageInput.focus();
                 }
@@ -1903,27 +1896,6 @@
         renderGrannySwatches();
         updateGrannyUI();
 
-        // --- Special Item: Tiny Tot Tote Bag ---
-        const addSageMiniToteBtn = document.getElementById('add-sage-mini-tote-btn');
-        if (addSageMiniToteBtn) {
-            addSageMiniToteBtn.addEventListener('click', () => {
-                addToCart({
-                    id: 'special-tiny-tot-tote-bag',
-                    title: 'Tiny Tot Tote Bag (Special Item)',
-                    detail: 'Cream with thin sage green stripe',
-                    unitPrice: 24,
-                    quantity: 1
-                });
-                switchTab('how-it-works');
-                if (confirmation) confirmation.classList.add('hidden');
-                if (messageInput) {
-                    messageInput.value = "Hi! I'd like to order the Tiny Tot Tote Bag (Cream with thin sage green stripe, $24) from Special Items via email.";
-                    syncDirectMailto();
-                    messageInput.focus();
-                }
-            });
-        }
-
         // --- Cart with localStorage Persistence, Quantities & Shipping ---
         const CART_STORAGE_KEY = 'hook_and_hearth_cart_v1';
 
@@ -1969,9 +1941,11 @@
 
         function renderCart() {
             try {
-                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+                if (window.localStorage) {
+                    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+                }
             } catch (err) {
-                // Storage may be unavailable in restricted contexts
+                // Storage may be unavailable in private/restricted mobile browsers
             }
 
             if (!cartItemsList) return;
@@ -2192,7 +2166,12 @@
 
                 const subject = encodeURIComponent('Hook & Hearth customer review for approval');
                 const body = encodeURIComponent(`Customer name: ${rName}\nProduct: ${rProduct}\nRating: ${rRating}/5\n\nReview:\n${rComment}\n\nPlease review this submission before publishing it.`);
-                window.location.href = `mailto:${SHOP_EMAIL}?subject=${subject}&body=${body}`;
+                const reviewMailto = `mailto:${SHOP_EMAIL}?subject=${subject}&body=${body}`;
+                try {
+                    window.location.assign(reviewMailto);
+                } catch (err) {
+                    window.location.href = reviewMailto;
+                }
                 reviewForm.reset();
                 if (reviewConfirmation) reviewConfirmation.classList.remove('hidden');
             });
