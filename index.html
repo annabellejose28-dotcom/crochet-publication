@@ -239,7 +239,7 @@
 
                 <!-- Item 6: Granny Tote -->
                 <article data-shop-category="extras" class="shop-item group flex flex-col w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.4rem)]">
-                    <div class="aspect-square rounded-2xl bg-[#EFE6DC] border border-line flex items-center justify-center mb-4 overflow-hidden">
+                    <div id="granny-card-art" class="aspect-square rounded-2xl bg-[#EFE6DC] border border-line flex items-center justify-center mb-4 overflow-hidden">
                         <span class="text-6xl group-hover:scale-105 transition duration-300" aria-hidden="true">👜</span>
                     </div>
                     <div class="flex items-baseline justify-between gap-2 mb-0.5">
@@ -247,7 +247,7 @@
                         <span class="text-sm font-semibold text-terracotta">$34</span>
                     </div>
                     <p class="text-[11px] uppercase tracking-wider text-sage font-semibold mb-1.5">Granny Tote</p>
-                    <p class="text-sm text-brownSoft mb-2 flex-1">Classic patched granny-square tote in warm earth tones. Customize a 4-round square in your own colors!</p>
+                    <p class="text-sm text-brownSoft mb-2 flex-1">An 18-square patchwork tote in warm earth tones. Choose your colors for the 4-round granny squares!</p>
                     <p class="text-xs text-brownSoft/90 mb-1"><strong class="text-brown">Size:</strong> ~14" wide &times; ~13" deep + ~9.5" straps</p>
                     <p class="text-xs text-brownSoft/90 mb-4"><strong class="text-brown">Care:</strong> Hand wash cold, lay flat to dry</p>
                     <div class="space-y-2">
@@ -485,7 +485,7 @@
                 <p class="text-xs uppercase tracking-[0.2em] text-sage font-semibold mb-2">Granny Square Tote Builder</p>
                 <h2 class="font-serif text-3xl text-brown mb-2">4-Round Granny Square</h2>
                 <p class="text-sm text-brownSoft max-w-lg mx-auto">
-                    Choose a custom color for each of the <strong class="font-semibold text-brown">4 rounds</strong> of your granny square for a <strong class="font-semibold text-brown">Patchwork Picnic Granny Tote ($34)</strong> and see the rounds update live.
+                    Choose a custom color for each of the <strong class="font-semibold text-brown">4 rounds</strong> of your granny squares for an 18-square <strong class="font-semibold text-brown">Patchwork Picnic Granny Tote ($34)</strong> and see the rounds update live.
                 </p>
             </div>
 
@@ -541,18 +541,18 @@
 
                         <div class="p-4 rounded-2xl bg-card border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-xs text-brownSoft">
-                                Granny Tote ($34):
+                                18-Square Granny Tote ($34):
                                 <strong id="granny-selection-status" class="text-brown block sm:inline mt-0.5 sm:mt-0">Pick a color for all 4 rounds</strong>
                             </div>
                             <button type="button" id="granny-inquire-btn" disabled class="px-6 py-2.5 rounded-full bg-terracotta text-cream text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed hover:bg-terracottaDark whitespace-nowrap">
-                                Add 4-Round Tote to Order
+                                Add 18-Square Tote to Order
                             </button>
                         </div>
                     </div>
 
                     <aside class="md:col-span-5 p-6 sm:p-8 bg-card/60 flex flex-col gap-6">
                         <div class="p-5 rounded-2xl bg-cream border border-line text-center">
-                            <p class="text-[11px] uppercase tracking-[0.15em] text-sage font-semibold mb-3">Live 4-Round Granny Square Preview</p>
+                            <p class="text-[11px] uppercase tracking-[0.15em] text-sage font-semibold mb-3">Tote front: 9 granny squares</p>
                             <div id="granny-live-preview" class="w-52 h-52 mx-auto flex items-center justify-center"></div>
                             <p id="granny-preview-caption" class="text-xs text-brownSoft mt-3">Rounds 1 to 4 from center to outer edge</p>
                         </div>
@@ -948,7 +948,11 @@
                     <path d="M16 80 L36 60 L84 60 L104 80 C82 92, 38 92, 16 80 Z" fill="${c}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
                 </svg>`;
             }
-            if (productName === 'Tote Bags' || productName === 'Granny Tote') {
+            if (productName === 'Granny Tote') {
+                const one = { hex: c };
+                return getGrannyToteSVG([one, one, one, one], 'w-40 h-40');
+            }
+            if (productName === 'Tote Bags') {
                 return `<svg viewBox="0 0 120 120" class="w-40 h-40" aria-hidden="true">
                     <path d="M40 46 C40 16, 80 16, 80 46" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
                     <rect x="24" y="44" width="72" height="60" rx="10" fill="${c}" stroke="${stroke}" stroke-width="2.5"/>
@@ -1676,6 +1680,23 @@
         let grannyActiveRound = 0;
         let grannyRoundColors = [null, null, null, null];
 
+        function getGrannyToteSVG(rounds, cls) {
+            const base = ['#FAF8F4', '#E9DEC8', '#7E967B', '#C66B4F'];
+            let squares = '';
+            for (let n = 0; n < 9; n++) {
+                const x = 24 + (n % 3) * 24, y = 40 + Math.floor(n / 3) * 24;
+                [24, 18, 12, 6].forEach((size, i) => {
+                    const r = 3 - i;
+                    const fill = rounds[r] ? rounds[r].hex : base[r];
+                    squares += `<rect x="${x + (24 - size) / 2}" y="${y + (24 - size) / 2}" width="${size}" height="${size}" rx="2" fill="${fill}" stroke="#4A3728" stroke-width="0.8"/>`;
+                });
+            }
+            return `<svg viewBox="0 0 120 120" class="${cls}" role="img" aria-label="Tote front made of 9 granny squares">
+                <path d="M40 40 C40 4, 80 4, 80 40" fill="none" stroke="#4A3728" stroke-width="5" stroke-linecap="round"/>
+                ${squares}
+            </svg>`;
+        }
+
         function getGrannyFourRoundSVG(rounds) {
             const stroke = '#4A3728';
             const fallback = ['#FAF8F4', '#E9DEC8', '#7E967B', '#C66B4F'];
@@ -1839,7 +1860,7 @@
         function updateGrannyUI() {
             renderGrannyRoundsSummary();
             if (grannyLivePreview) {
-                grannyLivePreview.innerHTML = getGrannyFourRoundSVG(grannyRoundColors);
+                grannyLivePreview.innerHTML = getGrannyToteSVG(grannyRoundColors, 'w-52 h-52');
             }
 
             if (grannyFillActiveBtn) {
@@ -1896,7 +1917,7 @@
                 const roundDetail = grannyRoundColors.map((c, i) => `R${i + 1}: ${c.name}`).join(' | ');
                 addToCart({
                     id: `granny4-${grannyBrandKey}-${grannyRoundColors.map((c) => c.name).join('-')}`,
-                    title: `4-Round ${prod.cozyName} (${prod.price})`,
+                    title: `18-Square ${prod.cozyName} (${prod.price})`,
                     detail: `${brand.name} · ${roundDetail}`,
                     unitPrice: prod.unitPrice,
                     quantity: 1
@@ -1904,7 +1925,7 @@
                 switchTab('how-it-works');
                 if (confirmation) confirmation.classList.add('hidden');
                 if (messageInput) {
-                    messageInput.value = `Hi! I'd like to order a ${prod.cozyName} with a 4-round granny square (${brand.name}) in these round colors:\n${grannyRoundColors.map((c, i) => `- Round ${i + 1}: ${c.name}`).join('\n')}`;
+                    messageInput.value = `Hi! I'd like to order a ${prod.cozyName} made of 18 granny squares, 4 rounds each (${brand.name}) in these round colors:\n${grannyRoundColors.map((c, i) => `- Round ${i + 1}: ${c.name}`).join('\n')}`;
                     syncDirectMailto();
                     messageInput.focus();
                 }
@@ -2201,6 +2222,7 @@
                 if (reviewConfirmation) reviewConfirmation.classList.remove('hidden');
             });
         }
+        document.getElementById('granny-card-art').innerHTML = getGrannyToteSVG([], 'w-4/5 h-4/5');
     </script>
 
 </body>
